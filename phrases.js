@@ -1,18 +1,18 @@
 // Bộ câu giao tiếp Halo Class. Mỗi dòng: [nhóm, vai, câu tiếng Anh, nghĩa tiếng Việt, cách đọc gần đúng]
 // Vai: T = giáo viên nói, S = học sinh nói, B = cả hai
 window.HALO_CATS = [
-  {main:1, id:"hello", icon:"👋", name:"Chào hỏi", long:"Chào hỏi, vào lớp", color:"#2bb673"},
-  {main:1, id:"order", icon:"🤫", name:"Trật tự", long:"Trật tự, hiệu lệnh", color:"#ef5b5b"},
-  {main:1, id:"book",  icon:"📖", name:"Sách vở", long:"Sách vở, bảng, đồ dùng", color:"#3a86ff"},
-  {main:1, id:"lesson",icon:"✏️", name:"Bài học", long:"Trong giờ học", color:"#8e5cf7"},
-  {main:1, id:"group", icon:"👥", name:"Làm nhóm", long:"Làm việc cặp, nhóm", color:"#00a6c8"},
-  {main:1, id:"praise",icon:"👏", name:"Khen", long:"Khen ngợi, động viên", color:"#ff9f1c"},
-  {main:1, id:"ask",   icon:"🙋", name:"Xin phép", long:"Học sinh xin phép", color:"#e05aa8"},
-  {id:"answer",icon:"❓", name:"Hỏi lại", long:"Hỏi lại, trả lời", color:"#5c6bc0"},
-  {id:"feel",  icon:"🤒", name:"Sức khỏe", long:"Cảm xúc, sức khỏe", color:"#26a69a"},
-  {main:1, id:"end",   icon:"🏠", name:"Kết thúc", long:"Bài về nhà, kết thúc tiết", color:"#f06d2f"},
-  {id:"out",   icon:"⚽", name:"Ngoài giờ", long:"Sân trường, ra chơi", color:"#7cb342"},
-  {id:"subj",  icon:"🔢", name:"Mọi môn", long:"Dùng cho mọi môn học", color:"#795548"}
+  {main:1, id:"hello", name:"Chào hỏi", long:"Chào hỏi, vào lớp", color:"#d98f06", tint:"sun"},
+  {main:1, id:"order", name:"Trật tự", long:"Trật tự, hiệu lệnh", color:"#12705c", tint:"mint"},
+  {main:1, id:"book",  name:"Sách vở", long:"Sách vở, bảng, đồ dùng", color:"#2b7fb8", tint:"sky"},
+  {main:1, id:"lesson",name:"Bài học", long:"Trong giờ học", color:"#d9502f", tint:"peach"},
+  {main:1, id:"group", name:"Làm nhóm", long:"Làm việc cặp, nhóm", color:"#d9502f", tint:"peach"},
+  {main:1, id:"praise",name:"Khen", long:"Khen ngợi, động viên", color:"#2b7fb8", tint:"sky"},
+  {main:1, id:"ask",   name:"Xin phép", long:"Học sinh xin phép", color:"#d98f06", tint:"sun"},
+  {id:"answer",name:"Hỏi lại", long:"Hỏi lại, trả lời", color:"#12705c", tint:"mint"},
+  {id:"feel",  name:"Sức khỏe", long:"Cảm xúc, sức khỏe", color:"#12705c", tint:"mint"},
+  {main:1, id:"end",   name:"Kết thúc", long:"Bài về nhà, kết thúc tiết", color:"#d9502f", tint:"peach"},
+  {id:"out",   name:"Ngoài giờ", long:"Sân trường, ra chơi", color:"#2b7fb8", tint:"sky"},
+  {id:"subj",  name:"Mọi môn", long:"Dùng cho mọi môn học", color:"#d98f06", tint:"sun"}
 ];
 window.HALO_PHRASES = [
 ["hello","T","Good morning, class!","Chào buổi sáng cả lớp!","gút mo-ninh, cla-x"],

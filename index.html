@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halo Class</title>
-<meta name="claude:search" content="Halo Class là ứng dụng cho điện thoại giúp giáo viên và học sinh nói tiếng Anh giao tiếp cơ bản trong lớp học. Chạm vào ô tình huống để nghe câu mẫu, phóng to câu cho cả lớp, luyện nói, chơi trò chơi ôn câu và trò chuyện với linh vật Halo đóng vai cô giáo hoặc học sinh. Giao diện thẻ lớn nhiều màu, dùng bằng một tay. Giống một sổ tay câu giao tiếp lớp học có phát âm.">
-<meta name="theme-color" content="#1f6feb">
+<meta name="claude:search" content="Halo Class là ứng dụng cho điện thoại giúp giáo viên và học sinh nói tiếng Anh giao tiếp cơ bản trong lớp học. Chạm vào ô tình huống để nghe câu mẫu, phóng to câu cho cả lớp, luyện nói, chơi trò chơi ôn câu và trò chuyện với linh vật Halo đóng vai cô giáo hoặc học sinh. Giao diện thẻ lớn có tranh linh vật Halo, nền xanh bảng, dùng bằng một tay. Giống một sổ tay câu giao tiếp lớp học có phát âm.">
+<meta name="theme-color" content="#12564a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Halo Class">
@@ -13,13 +13,13 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header id="top">
   <div class="brand"><span class="logo" aria-hidden="true"></span><b>Halo Class</b></div>
-  <button id="soundBtn" class="pill" aria-pressed="true">🔊 Loa</button>
+  <button id="soundBtn" class="pill" aria-pressed="true"><i class="ic ic-sound"></i> Loa</button>
 </header>
 
 <main id="view"></main>
@@ -36,8 +36,8 @@
   <div class="zin" id="zoomIn"></div>
   <div class="znav">
     <button id="zPrev" aria-label="Câu trước">‹</button>
-    <button id="zSay" class="big">🔊</button>
-    <button id="zSlow">🐢</button>
+    <button id="zSay" class="big" aria-label="Nghe"><i class="ic ic-sound"></i></button>
+    <button id="zSlow" aria-label="Nghe chậm"><i class="ic ic-slow"></i></button>
     <button id="zNext" aria-label="Câu sau">›</button>
   </div>
 </div>

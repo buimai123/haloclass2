@@ -22,24 +22,24 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const ROLE = { T: '👩‍🏫 Cô/thầy nói', S: '🧑‍🎓 Học sinh nói', B: '👥 Ai cũng dùng' };
+const ROLE = { T: '<i class="ic ic-board"></i> Cô/thầy nói', S: '<i class="ic ic-cap"></i> Học sinh nói', B: '<i class="ic ic-people"></i> Ai cũng dùng' };
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
-  const cols = ['#ffc83d', '#1f6feb', '#22a55b', '#e5484d', '#8e5cf7'];
+  const cols = ['#ffc83d', '#12705c', '#f0603f', '#7cc4ea', '#fff0bd'];
   box.innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .5}s"></i>`).join('');
   document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
 }
 // Halo vẽ bằng SVG. r: T = cô giáo, S = học sinh, '' = Halo thường. mood: '', wave, yay, hm, sad, sick, shy, think
-function haloSVG(r, mood, cls) {
+function haloSVG(r, mood, cls, prop = '', back = '') {
   const eye = (x, k) => mood === 'yay' ? `<path d="M${x - 15} 112q15-20 30 0" fill="none" stroke="#2b1d0e" stroke-width="7" stroke-linecap="round"/>`
     : `<g class="eye"><ellipse cx="${x}" cy="108" rx="18" ry="21" fill="#fff"/><g class="pup"><ellipse cx="${x + k}" cy="110" rx="11" ry="13" fill="#2b1d0e"/><circle cx="${x + k + 4}" cy="104" r="4.5" fill="#fff"/><circle cx="${x + k - 4}" cy="115" r="2" fill="#fff"/></g>${mood === 'sick' || mood === 'shy' ? `<path d="M${x - 19} 106a19 22 0 0 1 38 0z" fill="#f5b51b"/>` : ''}</g>`;
-  const look = { shy: 5, think: 4, hm: -3 }[mood] || 0;
-  const brow = { sad: ['M60 86l26-9', 'M140 86l-26-9'], sick: ['M60 84l26-8', 'M140 84l-26-8'], shy: ['M62 82l24-6', 'M138 82l-24-6'], hm: ['M60 80l28 5', 'M112 74q14-9 28 0'], think: ['M62 80h26', 'M112 74q14-9 28 0'] }[mood] || ['M62 80q13-9 26-2', 'M138 80q-13-9-26-2'];
+  const look = { shy: 5, think: 4, hm: -3, hold: 4 }[mood] || 0;
+  const brow = { sad: ['M60 86l26-9', 'M140 86l-26-9'], shh: ['M62 78l26 5', 'M138 78l-26 5'], sick: ['M60 84l26-8', 'M140 84l-26-8'], shy: ['M62 82l24-6', 'M138 82l-24-6'], hm: ['M60 80l28 5', 'M112 74q14-9 28 0'], think: ['M62 80h26', 'M112 74q14-9 28 0'] }[mood] || ['M62 80q13-9 26-2', 'M138 80q-13-9-26-2'];
   const label = r === 'T' ? 'Halo đóng vai cô giáo' : r === 'S' ? 'Halo đóng vai học sinh' : 'Halo';
   return `<svg class="halo m-${mood || 'idle'} ${cls || ''}" viewBox="0 0 200 224" role="img" aria-label="${label}">
   <ellipse class="shadow" cx="100" cy="212" rx="52" ry="8" fill="#000" opacity=".18"/>
-  <g class="all"><g class="ring"><ellipse cx="100" cy="24" rx="36" ry="9" fill="none" stroke="#ffe680" stroke-width="7"/><ellipse cx="100" cy="24" rx="36" ry="9" fill="none" stroke="#fffbe0" stroke-width="2.5"/></g>
+  ${back}<g class="all"><g class="ring"><ellipse cx="100" cy="24" rx="36" ry="9" fill="none" stroke="#ffe680" stroke-width="7"/><ellipse cx="100" cy="24" rx="36" ry="9" fill="none" stroke="#fffbe0" stroke-width="2.5"/></g>
   <path d="M82 196v12m-9 2h17M118 196v12m-7 2h17" stroke="#ee7a1a" stroke-width="7" stroke-linecap="round" fill="none"/>
   <g class="bod">${r === 'S' ? '<rect x="26" y="112" width="148" height="66" rx="24" fill="#3a86ff"/>' : ''}
   <path d="M88 58q-6-16 6-20 0 9 7 14 3-12 14-12-5 9 1 20z" fill="#f5b51b"/>
@@ -54,11 +54,27 @@ function haloSVG(r, mood, cls) {
   ${mood === 'sad' ? '<path class="tear" d="M58 128q-8 12 0 15 8-3 0-15z" fill="#5ab8ff"/>' : ''}
   ${r === 'T' ? '<path d="M56 176q44 26 88 0l-3 13q-41 22-82 0z" fill="#1f6feb"/><path d="M100 188l-19-9v20zM100 188l19-9v20z" fill="#e5342f"/><circle cx="100" cy="189" r="5" fill="#b3201c"/>' : r === 'S' ? '<path d="M52 172q48 30 96 0l-4 14q-44 24-88 0z" fill="#e5342f"/><path d="M98 188l-17 24 17-4zM102 188l17 24-17-4z" fill="#e5342f"/><circle cx="100" cy="189" r="7" fill="#b3201c"/>' : ''}
   <g class="wl"><path d="M40 128c-22 8-30 34-20 52 6 4 9-2 9-6 3 6 10 5 10-1 5 3 10-1 9-8z" fill="#f0a912"/></g>
-  <g class="wr">${r === 'T' ? '<path d="M176 168l16-74" stroke="#8a4f22" stroke-width="6" stroke-linecap="round"/>' : ''}<path d="M160 128c22 8 30 34 20 52-6 4-9-2-9-6-3 6-10 5-10-1-5 3-10-1-9-8z" fill="#f0a912"/></g></g></g>
+  <g class="wr">${r === 'T' ? '<path d="M176 168l16-74" stroke="#8a4f22" stroke-width="6" stroke-linecap="round"/>' : ''}<path d="M160 128c22 8 30 34 20 52-6 4-9-2-9-6-3 6-10 5-10-1-5 3-10-1-9-8z" fill="#f0a912"/></g>${prop}</g></g>
   ${mood === 'hm' || mood === 'think' ? '<text class="qm" x="164" y="60" font-size="46" font-weight="900" fill="#ffc83d" stroke="#8a5207" stroke-width="2">?</text>' : ''}
   ${mood === 'yay' ? [[22, 60], [176, 52], [184, 118], [10, 122]].map(([x, y], n) => `<path class="spark" style="animation-delay:${n * .12}s" d="M${x} ${y - 12}l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#fff3a6" stroke="#f0a912"/>`).join('') : ''}</svg>`;
 }
 const MASCOT = haloSVG('', 'wave', 'mas');
+// Mỗi nhóm câu là một tranh Halo đang làm đúng việc đó
+const ART = {
+  hello: () => haloSVG('', 'wave', 'st'),
+  order: () => haloSVG('T', 'shh', 'st', '', '<path d="M-44 108h62a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14h-2l6 14-22-14h-44a14 14 0 0 1-14-14v-26a14 14 0 0 1 14-14z" fill="#fff"/><text x="-13" y="146" text-anchor="middle" font-size="31" font-weight="800" fill="#12564a" font-family="Baloo 2,Nunito,sans-serif">Shh!</text>'),
+  book: () => haloSVG('', 'read', 'st', '<path d="M100 160q-26-16-58-8v46q32-8 58 8 26-16 58-8v-46q-32-8-58 8z" fill="#12705c"/><path d="M100 156q-24-14-52-7v42q28-6 52 7z" fill="#fff"/><path d="M100 156q24-14 52-7v42q-28-6-52 7z" fill="#e9f3ef"/><path d="M58 162q16-2 32 5M58 174q16-2 32 5M142 162q-16-2-32 5M142 174q-16-2-32 5" stroke="#9cc4b7" stroke-width="4" stroke-linecap="round" fill="none"/>'),
+  lesson: () => haloSVG('', 'hold', 'st', '<g transform="translate(-14 -2) rotate(24 168 120)"><path d="M158 74h20v84h-20z" fill="#f0603f"/><path d="M165 74h7v84h-7z" fill="#ff8a6b"/><path d="M158 158h20l-10 22z" fill="#ffe3b8"/><path d="M164 171h8l-4 9z" fill="#2b1d0e"/><path d="M158 62q10-8 20 0v12h-20z" fill="#ffb3a0"/></g><path transform="translate(-14 -2)" d="M150 138q18-8 30 4 4 12-8 15-16 4-24-7z" fill="#f0a912"/>'),
+  group: () => haloSVG('S', '', 'st two') + haloSVG('', 'wave', 'st two b'),
+  praise: () => haloSVG('', 'yay', 'st', '<path d="M84 158l16 18 16-18" stroke="#f0603f" stroke-width="9" fill="none"/><circle cx="100" cy="184" r="17" fill="#fff" stroke="#f0603f" stroke-width="5"/><path d="M100 173l3.4 7 7.6 1-5.600 5.400 1.400 7.600-6.800-3.700-6.800 3.700 1.400-7.600-5.600-5.400 7.600-1z" fill="#ffb81f"/>'),
+  ask: () => haloSVG('S', 'ask', 'st'),
+  answer: () => haloSVG('', 'think', 'st'),
+  feel: () => haloSVG('', 'sick', 'st'),
+  end: () => haloSVG('S', 'wave', 'st', '', '<path d="M-6 128l46-40 46 40v84h-80v-84z" fill="#fff"/><path d="M-14 134l54-48 54 48" fill="none" stroke="#f0603f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'),
+  out: () => haloSVG('', 'hold', 'st', '<g transform="translate(-22 -18)"><circle cx="164" cy="182" r="30" fill="#fff" stroke="#23314f" stroke-width="4"/><path d="M164 168l13 9-5 15h-16l-5-15z" fill="#23314f"/><path d="M164 168v-15M177 177l15-5M172 192l9 13M156 192l-9 13M151 177l-15-5" stroke="#23314f" stroke-width="4"/></g>'),
+  subj: () => haloSVG('T', '', 'st', '<rect x="40" y="152" width="120" height="54" rx="8" fill="#b9793f"/><rect x="47" y="159" width="106" height="40" rx="4" fill="#12564a"/><text x="100" y="189" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="Baloo 2,Nunito,sans-serif">1+2=3</text>')
+};
+const art = id => (ART[id] || ART.hello)();
 // Âm báo ngắn, tắt theo nút Loa
 let AC = null;
 function sfx(k) {
@@ -114,14 +130,14 @@ const HELP = {
     : 'Bấm biểu tượng <b>ổ khóa</b> hoặc <b>ⓘ</b> cạnh địa chỉ trang → <b>Quyền</b> → <b>Micrô</b> → <b>Cho phép</b>.<br>Nếu đã cài app ra màn hình chính: giữ biểu tượng app → <b>Thông tin ứng dụng</b> → <b>Quyền</b> → <b>Micrô</b> → <b>Cho phép</b>.'],
   network: ['Cần có mạng', 'Nhận giọng nói cần Internet. Hãy bật <b>Wi-Fi hoặc 4G</b> rồi thử lại.'],
   audio: ['Không mở được micro', 'Micro đang bận (cuộc gọi Zalo, ghi âm…) hoặc máy không có micro. Tắt ứng dụng đang dùng micro rồi thử lại.'],
-  nospeech: ['Chưa nghe thấy giọng nói', 'Bấm 🎤, chờ hiện <b>“Đang nghe…”</b> rồi nói <b>to, rõ</b>, để điện thoại gần miệng.']
+  nospeech: ['Chưa nghe thấy giọng nói', 'Bấm <i class="ic ic-mic"></i>, chờ hiện <b>“Đang nghe…”</b> rồi nói <b>to, rõ</b>, để điện thoại gần miệng.']
 };
 function help(kind, target, onText) {
   const [t, m] = HELP[kind];
   const btns = [['Đã hiểu']];
-  if (target && kind !== 'nospeech') btns.unshift(['🎙 Ghi âm rồi tự nghe lại', () => recordFallback(target, onText)]);
+  if (target && kind !== 'nospeech') btns.unshift(['<i class="ic ic-mic"></i> Ghi âm rồi tự nghe lại', () => recordFallback(target, onText)]);
   if (kind === 'nospeech') btns.unshift(['Thử lại', () => retry && retry()]);
-  dlg(`<div class="dlgi">⚠️</div><h2>${t}</h2><p>${m}</p>`, btns);
+  dlg(`<div class="dlgi"><i class="ic ic-warn"></i></div><h2>${t}</h2><p>${m}</p>`, btns);
 }
 let retry = null;
 // ----- Nhận giọng nói -----
@@ -133,7 +149,7 @@ function listen(lang, btn, onText, target, choices) {
   let r; try { r = new SR(); } catch (e) { return help('nosr', target, onText); }
   r.lang = lang; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
   let finalAlts = null, interim = '', err = '';
-  dlg(`<div class="lis"><div class="pulse">🎤</div><h2>Đang nghe… hãy nói</h2>${choices ? `<p>Nói một trong các câu:</p>${choices.map(c => `<p><b>${esc(c)}</b></p>`).join('')}` : target ? `<p class="en">${esc(target)}</p>` : '<p>Nói bằng tiếng Việt, vd: “mở sách”</p>'}<p class="sub" id="interim">&nbsp;</p></div>`, [['Xong', () => { try { r.stop(); } catch (e) {} }, true]]);
+  dlg(`<div class="lis"><div class="pulse"><i class="ic ic-mic"></i></div><h2>Đang nghe… hãy nói</h2>${choices ? `<p>Nói một trong các câu:</p>${choices.map(c => `<p><b>${esc(c)}</b></p>`).join('')}` : target ? `<p class="en">${esc(target)}</p>` : '<p>Nói bằng tiếng Việt, vd: “mở sách”</p>'}<p class="sub" id="interim">&nbsp;</p></div>`, [['Xong', () => { try { r.stop(); } catch (e) {} }, true]]);
   r.onresult = e => {
     const res = e.results[e.results.length - 1];
     interim = res[0].transcript; const el = document.getElementById('interim'); if (el) el.textContent = interim;
@@ -164,8 +180,8 @@ async function recordFallback(target, onText) {
     const a = new Audio(url);
     dlg(`<h2>Nghe lại giọng của em</h2><p class="en">${esc(target)}</p><p>So sánh với giọng mẫu rồi tự chấm nhé.</p>`, [
       ['▶ Nghe giọng em', () => { a.currentTime = 0; a.play().catch(() => {}); }, true],
-      ['🔊 Nghe mẫu', () => speak(target, false, true), true],
-      ['👍 Em nói tốt rồi', () => onText && onText([target])],
+      ['<i class="ic ic-sound"></i> Nghe mẫu', () => speak(target, false, true), true],
+      ['<i class="ic ic-like"></i> Em nói tốt rồi', () => onText && onText([target])],
       ['Ghi âm lại', () => recordFallback(target, onText)]
     ]);
   };
@@ -226,7 +242,7 @@ function cardHTML(p, i) {
   const fav = S.fav.includes(p.id);
   return `<div class="card" style="--c:${c.color}" data-i="${i}">
     <button class="tap" data-act="play"><span class="en">${esc(p.en)}</span><span class="vi">${esc(p.vi)}</span></button>
-    <div class="more">${p.say ? `<span class="say">Cách đọc: ${esc(p.say)}</span>` : ''}<div class="acts"><button class="ib" data-act="slow">🐢 Chậm</button><button class="ib" data-act="zoom">⛶ Phóng to</button><button class="ib ${fav ? 'on' : ''}" data-act="fav">${fav ? '★ Đã lưu' : '☆ Lưu'}</button></div></div>
+    <div class="more">${p.say ? `<span class="say">Cách đọc: ${esc(p.say)}</span>` : ''}<div class="acts"><button class="ib" data-act="slow"><i class="ic ic-slow"></i> Chậm</button><button class="ib" data-act="zoom"><i class="ic ic-expand"></i> Phóng to</button><button class="ib ${fav ? 'on' : ''}" data-act="fav">${fav ? '<i class="ic ic-star"></i> Đã lưu' : '<i class="ic ic-staro"></i> Lưu'}</button></div></div>
   </div>`;
 }
 function bindCards(root, list) {
@@ -237,7 +253,7 @@ function bindCards(root, list) {
     if (a === 'play') { root.querySelectorAll('.playing').forEach(x => x !== card && x.classList.remove('playing')); card.classList.add('playing'); S.sound ? speak(p.en) : openZoom(list, +card.dataset.i); used(p.id); }
     if (a === 'slow') { speak(p.en, true, true); used(p.id); }
     if (a === 'zoom') { openZoom(list, +card.dataset.i); used(p.id); }
-    if (a === 'fav') { const k = S.fav.indexOf(p.id); k < 0 ? S.fav.push(p.id) : S.fav.splice(k, 1); save(); b.classList.toggle('on', k < 0); b.textContent = k < 0 ? '★ Đã lưu' : '☆ Lưu'; toast(k < 0 ? 'Đã lưu vào “Của tôi”' : 'Đã bỏ lưu'); }
+    if (a === 'fav') { const k = S.fav.indexOf(p.id); k < 0 ? S.fav.push(p.id) : S.fav.splice(k, 1); save(); b.classList.toggle('on', k < 0); b.innerHTML = k < 0 ? '<i class="ic ic-star"></i> Đã lưu' : '<i class="ic ic-staro"></i> Lưu'; toast(k < 0 ? 'Đã lưu vào “Của tôi”' : 'Đã bỏ lưu'); }
   };
 }
 function openSheet(title, list) {
@@ -252,7 +268,7 @@ $('#sheetClose').onclick = () => { $('#sheet').hidden = true; if (cur === 'home'
 // ===== Phóng to =====
 let zList = [], zI = 0;
 function openZoom(list, i) { zList = list; zI = i; drawZoom(); $('#zoom').hidden = false; try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {} }
-function drawZoom() { const p = zList[zI]; if (!p) return; $('#zoomIn').innerHTML = `<span class="en">${esc(p.en)}</span><span class="vi">${esc(p.vi)}</span>${p.say ? `<span class="say">🗣 ${esc(p.say)}</span>` : ''}`; }
+function drawZoom() { const p = zList[zI]; if (!p) return; $('#zoomIn').innerHTML = `<span class="en">${esc(p.en)}</span><span class="vi">${esc(p.vi)}</span>${p.say ? `<span class="say"><i class="ic ic-chat"></i> ${esc(p.say)}</span>` : ''}`; }
 const zGo = d => { zI = (zI + d + zList.length) % zList.length; drawZoom(); };
 $('#zoomClose').onclick = () => { $('#zoom').hidden = true; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} };
 $('#zPrev').onclick = () => zGo(-1); $('#zNext').onclick = () => zGo(1);
@@ -279,13 +295,13 @@ function render() { window.speechSynthesis?.cancel(); if (!S.role) return welcom
 function welcome() {
   $('#tabs').style.display = 'none';
   view.innerHTML = `<div class="welcome">${MASCOT}<h1>Xin chào! Mình là Halo</h1><p class="sub">Cùng nói tiếng Anh trong lớp mỗi ngày nhé. Bạn là ai?</p>
-  <button class="roleBtn" data-r="teacher"><span>👩‍🏫</span><div>Tôi là Giáo viên<small>Câu dùng ngay khi đang giảng bài</small></div></button>
-  <button class="roleBtn" data-r="student"><span>🧑‍🎓</span><div>Tôi là Học sinh<small>Học 5 phút mỗi ngày, luyện nói, chơi trò chơi</small></div></button>
+  <button class="roleBtn" data-r="teacher" data-t="mint"><span>${haloSVG('T', '', 'st')}</span><div>Tôi là Giáo viên<small>Câu dùng ngay khi đang giảng bài</small></div></button>
+  <button class="roleBtn" data-r="student" data-t="sun"><span>${haloSVG('S', 'wave', 'st')}</span><div>Tôi là Học sinh<small>Học 5 phút mỗi ngày, luyện nói, chơi trò chơi</small></div></button>
   <p class="sub">Có thể đổi lại trong mục “Của tôi”.</p></div>`;
   view.querySelectorAll('.roleBtn').forEach(b => b.onclick = () => { S.role = b.dataset.r; save(); $('#tabs').style.display = ''; applyRole(); setTab('home'); });
 }
 function applyRole() {
-  const tabs = S.role === 'teacher' ? [['home', '🏫', 'Lên lớp'], ['speak', '🎤', 'Tự luyện'], ['me', '⭐', 'Của tôi']] : [['home', '🌟', 'Học 5 phút'], ['words', '💬', 'Câu nói'], ['game', '🎮', 'Trò chơi'], ['me', '⭐', 'Của tôi']];
+  const tabs = S.role === 'teacher' ? [['home', '<i class="ic ic-board"></i>', 'Lên lớp'], ['speak', '<i class="ic ic-mic"></i>', 'Tự luyện'], ['me', '<i class="ic ic-star"></i>', 'Của tôi']] : [['home', '<i class="ic ic-star"></i>', 'Học 5 phút'], ['words', '<i class="ic ic-chat"></i>', 'Câu nói'], ['game', '<i class="ic ic-pad"></i>', 'Trò chơi'], ['me', '<i class="ic ic-star"></i>', 'Của tôi']];
   $('#tabs').style.gridTemplateColumns = `repeat(${tabs.length},minmax(0,1fr))`;
   $('#tabs').innerHTML = tabs.map(([t, i, n]) => `<button data-tab="${t}"><span>${i}</span><i>${n}</i></button>`).join('');
 }
@@ -297,12 +313,13 @@ function teacherHome() {
   const top = Object.entries(S.use).sort((a, b) => b[1] - a[1]).map(([id]) => byId(id)).filter(Boolean).slice(0, 4);
   const cats = showAll ? CATS : CATS.filter(c => c.main);
   view.innerHTML = `
-  <div class="search"><input id="q" type="search" placeholder="Tìm câu, vd: mở sách" aria-label="Tìm câu"><button class="mic" id="vmic" aria-label="Nói tiếng Việt để tìm">🎤</button></div>
+  <div class="hero"><div><h1>Hôm nay nói gì nào?</h1></div>${haloSVG('T', '', 'hh')}</div>
+  <div class="search over"><input id="q" type="search" placeholder="Tìm câu, vd: mở sách" aria-label="Tìm câu"><button class="mic" id="vmic" aria-label="Nói tiếng Việt để tìm"><i class="ic ic-mic"></i></button></div>
   ${top.length >= 3 ? `<section><h3>Hay dùng</h3><div class="row" id="quick">${top.map((p, i) => `<button class="chip" style="--c:${CAT[p.c].color}" data-i="${i}">${esc(p.en)}</button>`).join('')}</div></section>` : ''}
-  <div class="grid">${cats.map(c => `<button class="tile" style="--c:${c.color}" data-c="${c.id}"><span>${c.icon}</span>${esc(c.name)}</button>`).join('')}</div>
-  <div class="btns"><button class="bigbtn g" id="more">${showAll ? 'Thu gọn' : 'Thêm tình huống'}</button></div>`;
+  <div class="grid">${cats.map(c => `<button class="tile" style="--c:${c.color}" data-c="${c.id}" data-t="${c.tint}"><b>${esc(c.name)}</b>${art(c.id)}</button>`).join('')}</div>
+  <div class="btns"><button class="bigbtn g" id="more">${showAll ? 'Thu gọn' : 'Xem thêm tình huống'}</button></div>`;
   const qk = $('#quick'); if (qk) qk.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const p = top[+b.dataset.i]; S.sound ? speak(p.en) : openZoom(top, +b.dataset.i); used(p.id); };
-  view.querySelector('.grid').onclick = e => { const b = e.target.closest('.tile'); if (!b) return; const c = CAT[b.dataset.c]; const me = S.role === 'teacher' ? 'T' : 'S'; const l = P.filter(p => p.c === c.id).sort((a, b) => (a.r === me ? 0 : 1) - (b.r === me ? 0 : 1)); openSheet(c.icon + ' ' + c.long, l); };
+  view.querySelector('.grid').onclick = e => { const b = e.target.closest('.tile'); if (!b) return; const c = CAT[b.dataset.c]; const me = S.role === 'teacher' ? 'T' : 'S'; const l = P.filter(p => p.c === c.id).sort((a, b) => (a.r === me ? 0 : 1) - (b.r === me ? 0 : 1)); openSheet(c.long, l); };
   $('#more').onclick = () => { showAll = !showAll; teacherHome(); };
   const go = () => { const v = $('#q').value.trim(); if (v) openSheet('Kết quả: “' + v + '”', search(v)); };
   $('#q').onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -315,10 +332,10 @@ const OFF = [0, 56, 80, 56, 0, -56, -80, -56];
 function catProgress(c) { const l = P.filter(p => p.c === c); return [l.filter(p => S.st[p.id] && S.st[p.id].box >= 2).length, l.length]; }
 function studentHome() {
   const n = streakNow(), doneToday = S.lessonDone === today();
-  view.innerHTML = `<div class="sstat"><span>🔥 <b>${n}</b> ngày</span><span>⭐ <b>${S.points}</b> điểm</span></div>
+  view.innerHTML = `<div class="sstat"><span><i class="ic ic-flame"></i> <b>${n}</b> ngày</span><span><i class="ic ic-star"></i> <b>${S.points}</b> điểm</span></div>
   <div class="unit"><div><b>${doneToday ? 'Hôm nay đã học xong!' : 'Bài học hôm nay'}</b><p>${doneToday ? 'Học thêm để giữ phong độ nhé' : '5 câu · khoảng 5 phút'}</p></div><button class="cta y" id="today">${doneToday ? 'HỌC THÊM' : 'BẮT ĐẦU'}</button></div>
   ${rpBanner()}
-  <div class="path">${CATS.map((c, i) => { const [a, t] = catProgress(c.id); const full = a >= t; return `<div class="node" style="--x:${OFF[i % 8]}px"><button class="dot ${full ? 'full' : ''}" style="--c:${c.color}" data-c="${c.id}" aria-label="${esc(c.long)}">${full ? '👑' : c.icon}</button><span>${esc(c.name)}</span><small>${a}/${t}</small></div>`; }).join('')}</div>`;
+  <div class="path">${CATS.map((c, i) => { const [a, t] = catProgress(c.id); const full = a >= t; return `<div class="node" style="--x:${OFF[i % 8]}px"><button class="dot ${full ? 'full' : ''}" data-t="${c.tint}" data-c="${c.id}" aria-label="${esc(c.long)}">${art(c.id)}${full ? '<i class="ic ic-crown"></i>' : ''}</button><span>${esc(c.name)}</span><small>${a}/${t}</small></div>`; }).join('')}</div>`;
   bindBanner();
   $('#today').onclick = () => startLesson(dailySet());
   view.querySelector('.path').onclick = e => { const b = e.target.closest('.dot'); if (!b) return; const want = S.role === 'teacher' ? 'T' : 'S';
@@ -342,9 +359,9 @@ function startGame(m) {
 function gameTab() {
   view.innerHTML = `<h1>Trò chơi</h1><p class="sub">Điểm cao nhất: <b>${S.best}</b></p>
   <div class="modes">
-    <button class="mode" data-m="listen"><span>👂</span><div><b>Nghe và chọn nghĩa</b></div></button>
-    <button class="mode" data-m="pick"><span>🔤</span><div><b>Chọn câu tiếng Anh</b></div></button>
-    <button class="mode" data-m="order"><span>🧩</span><div><b>Xếp từ thành câu</b></div></button>
+    <button class="mode" data-m="listen" data-t="sky"><span><i class="ic ic-ear"></i></span><div><b>Nghe và chọn nghĩa</b></div></button>
+    <button class="mode" data-m="pick" data-t="sun"><span><i class="ic ic-abc"></i></span><div><b>Chọn câu tiếng Anh</b></div></button>
+    <button class="mode" data-m="order" data-t="peach"><span><i class="ic ic-puzzle"></i></span><div><b>Xếp từ thành câu</b></div></button>
   </div>`;
   view.querySelector('.modes').onclick = e => { const b = e.target.closest('.mode'); if (b) startGame(b.dataset.m); };
 }
@@ -359,11 +376,11 @@ function drawFocus() {
   <div class="fbody" id="fb"></div><div class="ffoot" id="ff"><div class="fmsg" id="fm"></div><button class="cta" id="fgo"></button></div>`;
   $('#fx').onclick = endFocus;
   const fb = $('#fb'), go = $('#fgo');
-  const sayBtns = `<div class="spk"><button class="sq" id="p1" aria-label="Nghe">🔊</button><button class="sq sm" id="p2" aria-label="Nghe chậm">🐢</button></div>`;
+  const sayBtns = `<div class="spk"><button class="sq" id="p1" aria-label="Nghe"><i class="ic ic-sound"></i></button><button class="sq sm" id="p2" aria-label="Nghe chậm"><i class="ic ic-slow"></i></button></div>`;
   const bindSay = () => { $('#p1').onclick = () => speak(p.en, false, true); $('#p2').onclick = () => speak(p.en, true, true); };
   if (st.t === 'learn') {
     fb.innerHTML = `<h2>Câu mới</h2>${sayBtns}<p class="en">${esc(p.en)}</p><p class="vi">${esc(p.vi)}</p><p class="say">${esc(p.say)}</p>
-    <div class="btns"><button class="mic" id="lm" style="width:72px;height:72px;font-size:30px" aria-label="Nói">🎤</button></div><p class="sub" id="lr">Bấm 🎤 và nói theo</p>`;
+    <div class="btns"><button class="mic" id="lm" style="width:72px;height:72px;font-size:30px" aria-label="Nói"><i class="ic ic-mic"></i></button></div><p class="sub" id="lr">Bấm <i class="ic ic-mic"></i> và nói theo</p>`;
     bindSay(); setTimeout(() => speak(p.en, false, true), 250);
     $('#lm').onclick = () => listen('en-US', $('#lm'), alts => { const g = grade(p.en, alts); $('#lr').innerHTML = gradeHTML(g); afterSpeak(g); if (g.stars >= 2) mark(p.id, true); }, p.en);
     go.textContent = 'TIẾP TỤC'; go.onclick = nextStep; return;
@@ -407,7 +424,7 @@ function nextStep() {
   if (F.isLesson) { S.points += 10; S.lessonDone = today(); } else if (F.good * 10 > S.best) S.best = F.good * 10;
   bumpStreak(); save(); if (pct >= 60) confetti();
   view.innerHTML = `<div class="fend">${haloSVG('', pct >= 50 ? 'yay' : 'wave', 'mas')}<h1>${pct >= 80 ? 'Xuất sắc!' : pct >= 50 ? 'Hoàn thành!' : 'Cố lên nhé!'}</h1>
-  <div class="ends"><div><small>Điểm</small><b>+${F.good * 10 + (F.isLesson ? 10 : 0)}</b></div><div><small>Chính xác</small><b>${pct}%</b></div><div><small>Chuỗi ngày</small><b>🔥 ${streakNow()}</b></div></div></div>
+  <div class="ends"><div><small>Điểm</small><b>+${F.good * 10 + (F.isLesson ? 10 : 0)}</b></div><div><small>Chính xác</small><b>${pct}%</b></div><div><small>Chuỗi ngày</small><b><i class="ic ic-flame"></i> ${streakNow()}</b></div></div></div>
   <div class="ffoot"><button class="cta" id="fdone">TIẾP TỤC</button></div>`;
   $('#fdone').onclick = endFocus;
 }
@@ -475,7 +492,7 @@ function rpEnd() {
   const c = R.c, n = c.s.length, pts = R.first * 10, line = c.r === 'T' ? ['Excellent! See you next time.', 'Xuất sắc! Hẹn gặp lại em.'] : ['Thank you, teacher! Goodbye!', 'Em cảm ơn thầy/cô! Em chào thầy/cô!'];
   S.points += pts; bumpStreak(); save(); confetti(); sfx('win');
   rpScene(c.r, line, 'yay', rpMenu); scrollTo(0, 0); rpSay(line[0]);
-  $('#rv').innerHTML = `<div class="ends"><div><small>Điểm</small><b>+${pts}</b></div><div><small>Đúng ngay</small><b>${R.first}/${n}</b></div><div><small>Chuỗi ngày</small><b>🔥 ${streakNow()}</b></div></div>
+  $('#rv').innerHTML = `<div class="ends"><div><small>Điểm</small><b>+${pts}</b></div><div><small>Đúng ngay</small><b>${R.first}/${n}</b></div><div><small>Chuỗi ngày</small><b><i class="ic ic-flame"></i> ${streakNow()}</b></div></div>
   <div class="btns"><button class="bigbtn g" id="rsw">Đổi vai với Halo</button></div><div class="ffoot"><button class="cta" id="rn">TÌNH HUỐNG KHÁC</button></div>`;
   $('#rsw').onclick = () => { rpRole = c.r === 'T' ? 'S' : 'T'; rpMenu(); }; $('#rn').onclick = rpMenu;
 }
@@ -483,9 +500,9 @@ function rpEnd() {
 let libF = { c: '', r: '', q: '' };
 function lib() {
   view.innerHTML = `<h1>Thư viện câu</h1><p class="sub">${P.length} câu · chạm vào câu để nghe</p>
-  <div class="search"><input id="lq" type="search" placeholder="Tìm tiếng Việt hoặc tiếng Anh" value="${esc(libF.q)}" aria-label="Tìm"><button class="mic" id="lmic" aria-label="Nói để tìm">🎤</button></div>
-  <div class="filters" id="fr">${[['', 'Tất cả'], ['T', '👩‍🏫 Cô/thầy'], ['S', '🧑‍🎓 Học sinh']].map(([v, t]) => `<button class="f ${libF.r === v ? 'on' : ''}" data-r="${v}">${t}</button>`).join('')}</div>
-  <div class="filters" id="fc"><button class="f ${!libF.c ? 'on' : ''}" data-c="">Mọi nhóm</button>${CATS.map(c => `<button class="f ${libF.c === c.id ? 'on' : ''}" data-c="${c.id}">${c.icon} ${esc(c.name)}</button>`).join('')}</div>
+  <div class="search"><input id="lq" type="search" placeholder="Tìm tiếng Việt hoặc tiếng Anh" value="${esc(libF.q)}" aria-label="Tìm"><button class="mic" id="lmic" aria-label="Nói để tìm"><i class="ic ic-mic"></i></button></div>
+  <div class="filters" id="fr">${[['', 'Tất cả'], ['T', '<i class="ic ic-board"></i> Cô/thầy'], ['S', '<i class="ic ic-cap"></i> Học sinh']].map(([v, t]) => `<button class="f ${libF.r === v ? 'on' : ''}" data-r="${v}">${t}</button>`).join('')}</div>
+  <div class="filters" id="fc"><button class="f ${!libF.c ? 'on' : ''}" data-c="">Mọi nhóm</button>${CATS.map(c => `<button class="f ${libF.c === c.id ? 'on' : ''}" data-c="${c.id}">${esc(c.name)}</button>`).join('')}</div>
   <div class="cards" id="lc"></div>`;
   const draw = () => {
     let l = libF.q ? search(libF.q) : P;
@@ -507,10 +524,10 @@ function speakTab() {
   const p = sp.list[sp.i % Math.max(sp.list.length, 1)];
   view.innerHTML = `${rpBanner()}<h1>Tự luyện nói</h1>
   ${p ? `<div class="panel"><p class="en">${esc(p.en)}</p><span class="vi">${esc(p.vi)}</span><span class="say">${esc(p.say)}</span>
-  <div class="btns"><button class="ib" id="s1" aria-label="Nghe">🔊</button><button class="mic" id="smic" style="width:76px;height:76px;font-size:32px" aria-label="Bấm để nói">🎤</button><button class="ib" id="s2" aria-label="Nghe chậm">🐢</button></div>
-  <div id="sres"><p class="sub">Nghe, rồi bấm 🎤 và nói theo</p></div>
+  <div class="btns"><button class="ib" id="s1" aria-label="Nghe"><i class="ic ic-sound"></i></button><button class="mic" id="smic" style="width:76px;height:76px;font-size:32px" aria-label="Bấm để nói"><i class="ic ic-mic"></i></button><button class="ib" id="s2" aria-label="Nghe chậm"><i class="ic ic-slow"></i></button></div>
+  <div id="sres"><p class="sub">Nghe, rồi bấm <i class="ic ic-mic"></i> và nói theo</p></div>
   <div class="btns"><button class="bigbtn y" id="snext">Câu tiếp ›</button></div></div>`
-    : `<p class="empty">${sp.src === 'fav' ? 'Chưa lưu câu nào. Bấm ☆ trên thẻ câu để lưu.' : 'Chưa có câu nào hay sai. Giỏi quá!'}</p>`}`;
+    : `<p class="empty">${sp.src === 'fav' ? 'Chưa lưu câu nào. Bấm <i class="ic ic-staro"></i> trên thẻ câu để lưu.' : 'Chưa có câu nào hay sai. Giỏi quá!'}</p>`}`;
   bindBanner();
   if (!p) return;
   $('#s1').onclick = () => speak(p.en, false, true);
@@ -521,40 +538,40 @@ function speakTab() {
 
 function me() {
   const n = streakNow(), L = learned(), totalUse = Object.values(S.use).reduce((a, b) => a + b, 0);
-  const B = [['🎤', 'Lần đầu nói', S.practice >= 1], ['🔥', '3 ngày liên tục', S.streak.n >= 3], ['🏆', '7 ngày liên tục', S.streak.n >= 7], ['📗', 'Thuộc 20 câu', L >= 20], ['📚', 'Thuộc 50 câu', L >= 50], ['🌟', '10 lần 3 sao', S.three >= 10], ['🎮', 'Trò chơi 60 điểm', S.best >= 60], ['👩‍🏫', 'Dùng 30 câu trên lớp', totalUse >= 30], ['💯', '500 điểm', S.points >= 500]];
+  const B = [['<i class="ic ic-mic"></i>', 'Lần đầu nói', S.practice >= 1], ['<i class="ic ic-flame"></i>', '3 ngày liên tục', S.streak.n >= 3], ['<i class="ic ic-cup"></i>', '7 ngày liên tục', S.streak.n >= 7], ['<i class="ic ic-book"></i>', 'Thuộc 20 câu', L >= 20], ['<i class="ic ic-books"></i>', 'Thuộc 50 câu', L >= 50], ['<i class="ic ic-star"></i>', '10 lần 3 sao', S.three >= 10], ['<i class="ic ic-pad"></i>', 'Trò chơi 60 điểm', S.best >= 60], ['<i class="ic ic-board"></i>', 'Dùng 30 câu trên lớp', totalUse >= 30], ['<i class="ic ic-medal"></i>', '500 điểm', S.points >= 500]];
   const favs = P.filter(p => S.fav.includes(p.id));
   view.innerHTML = `<h1>Của tôi</h1>
   <section class="stats" style="margin-top:12px">
-    <div class="stat"><b>${n}</b><span>ngày 🔥</span></div><div class="stat"><b>${L}</b><span>câu đã thuộc</span></div><div class="stat"><b>${S.points}</b><span>điểm</span></div>
+    <div class="stat"><b>${n}</b><span>ngày <i class="ic ic-flame"></i></span></div><div class="stat"><b>${L}</b><span>câu đã thuộc</span></div><div class="stat"><b>${S.points}</b><span>điểm</span></div>
   </section>
   <section><h3 style="margin-bottom:10px">Huy hiệu</h3><div class="badges">${B.filter(b => b[2]).concat(B.filter(b => !b[2]).slice(0, Math.max(0, 3 - B.filter(b => b[2]).length) || 1)).map(([i, t, on]) => `<div class="badge ${on ? '' : 'off'}"><span>${i}</span>${t}</div>`).join('')}</div></section>
-  <section><h3 style="margin-bottom:10px">Câu đã lưu (${favs.length})</h3><div class="cards" id="fv">${favs.length ? favs.map(cardHTML).join('') : '<p class="empty">Bấm ☆ trên thẻ câu để lưu vào đây.</p>'}</div></section>
+  <section><h3 style="margin-bottom:10px">Câu đã lưu (${favs.length})</h3><div class="cards" id="fv">${favs.length ? favs.map(cardHTML).join('') : '<p class="empty">Bấm <i class="ic ic-staro"></i> trên thẻ câu để lưu vào đây.</p>'}</div></section>
   <section class="set">
-    <details><summary>⚙️ Cài đặt</summary><div class="set" style="margin-top:12px">
-      <label>Tôi là</label><div class="seg" id="rs"><button class="f ${S.role === 'teacher' ? 'on' : ''}" data-r="teacher">👩‍🏫 Giáo viên</button><button class="f ${S.role === 'student' ? 'on' : ''}" data-r="student">🧑‍🎓 Học sinh</button></div>
+    <details><summary><i class="ic ic-gear"></i> Cài đặt</summary><div class="set" style="margin-top:12px">
+      <label>Tôi là</label><div class="seg" id="rs"><button class="f ${S.role === 'teacher' ? 'on' : ''}" data-r="teacher"><i class="ic ic-board"></i> Giáo viên</button><button class="f ${S.role === 'student' ? 'on' : ''}" data-r="student"><i class="ic ic-cap"></i> Học sinh</button></div>
       <label>Giao diện</label><div class="seg" id="ts">${[['', 'Tự động'], ['light', 'Sáng'], ['dark', 'Tối']].map(([v, t]) => `<button class="f ${S.theme === v ? 'on' : ''}" data-t="${v}">${t}</button>`).join('')}</div>
       <label for="rate">Tốc độ đọc: <span id="rv">${S.rate}</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.1" value="${S.rate}" style="padding:0">
       <label for="vc">Giọng đọc</label><select id="vc"><option value="">Tự chọn giọng Mỹ</option>${voices.map(v => `<option ${S.voice === v.name ? 'selected' : ''} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>
-      <div class="seg"><button class="bigbtn g" id="test">🔊 Nghe thử</button><button class="bigbtn g" id="mtest">🎤 Kiểm tra micro</button></div>
+      <div class="seg"><button class="bigbtn g" id="test"><i class="ic ic-sound"></i> Nghe thử</button><button class="bigbtn g" id="mtest"><i class="ic ic-mic"></i> Kiểm tra micro</button></div>
     </div></details>
-    <details><summary>➕ Thêm câu của tôi</summary><form id="addF" class="set" style="margin-top:12px">
+    <details><summary><i class="ic ic-plus"></i> Thêm câu của tôi</summary><form id="addF" class="set" style="margin-top:12px">
       <label for="aen">Câu tiếng Anh</label><input id="aen" required placeholder="Vd: Open your workbook.">
       <label for="avi">Nghĩa tiếng Việt</label><input id="avi" required placeholder="Vd: Mở sách bài tập ra.">
       <label for="asay">Cách đọc (không bắt buộc)</label><input id="asay" placeholder="Vd: âu-pần dò uơ-k-búc">
-      <label for="ac">Nhóm</label><select id="ac">${CATS.map(c => `<option value="${c.id}">${c.icon} ${esc(c.long)}</option>`).join('')}</select>
+      <label for="ac">Nhóm</label><select id="ac">${CATS.map(c => `<option value="${c.id}">${esc(c.long)}</option>`).join('')}</select>
       <label for="ar">Ai nói</label><select id="ar"><option value="T">Cô/thầy</option><option value="S">Học sinh</option><option value="B">Cả hai</option></select>
       <button class="bigbtn" type="submit">Lưu câu</button></form>
-      ${S.custom.length ? `<p class="sub" style="margin-top:12px">Câu đã thêm:</p>${S.custom.map((c, i) => `<div class="filters"><span class="f" style="flex:1;white-space:normal">${esc(c[2])}</span><button class="f" data-del="${i}">🗑 Xóa</button></div>`).join('')}` : ''}
+      ${S.custom.length ? `<p class="sub" style="margin-top:12px">Câu đã thêm:</p>${S.custom.map((c, i) => `<div class="filters"><span class="f" style="flex:1;white-space:normal">${esc(c[2])}</span><button class="f" data-del="${i}"><i class="ic ic-trash"></i> Xóa</button></div>`).join('')}` : ''}
     </details>
-    <details><summary>🔗 Chia sẻ bộ câu với đồng nghiệp</summary><div class="set" style="margin-top:12px">
+    <details><summary><i class="ic ic-link"></i> Chia sẻ bộ câu với đồng nghiệp</summary><div class="set" style="margin-top:12px">
       <p class="sub">Sao chép đoạn mã dưới đây gửi cho đồng nghiệp (Zalo, Messenger). Người nhận dán vào ô này rồi bấm “Nhập”.</p>
       <textarea id="io" rows="4">${esc(JSON.stringify(S.custom))}</textarea>
-      <div class="seg"><button class="bigbtn g" id="cp">📋 Sao chép</button><button class="bigbtn g" id="dl">💾 Tải file</button><button class="bigbtn" id="im">📥 Nhập</button></div>
+      <div class="seg"><button class="bigbtn g" id="cp"><i class="ic ic-copy"></i> Sao chép</button><button class="bigbtn g" id="dl"><i class="ic ic-down"></i> Tải file</button><button class="bigbtn" id="im"><i class="ic ic-inbox"></i> Nhập</button></div>
     </div></details>
-    <details><summary>📲 Cài app lên điện thoại</summary><div style="margin-top:10px">
+    <details><summary><i class="ic ic-phone"></i> Cài app lên điện thoại</summary><div style="margin-top:10px">
       <button class="bigbtn y" id="inst" ${deferred ? '' : 'hidden'}>Cài Halo Class</button>
       <p><b>Android (Chrome):</b> bấm nút ⋮ góc trên bên phải → <b>Thêm vào màn hình chính</b> (hoặc “Cài đặt ứng dụng”).</p>
-      <p><b>iPhone (Safari):</b> bấm nút Chia sẻ ⬆️ → <b>Thêm vào MH chính</b>.</p>
+      <p><b>iPhone (Safari):</b> bấm nút Chia sẻ <i class="ic ic-share"></i> → <b>Thêm vào MH chính</b>.</p>
       <p class="sub">Sau khi cài, app mở được cả khi không có mạng. Đọc tiếng Anh dùng giọng có sẵn trong máy. Luyện nói và tìm bằng giọng nói cần Chrome và thường cần mạng.</p></div></details>
     <p class="sub" style="font-size:13px">Halo Class hỗ trợ triển khai Quyết định 2371/QĐ-TTg ngày 27/10/2025 về Đề án đưa tiếng Anh thành ngôn ngữ thứ hai trong trường học. Không quảng cáo, không thu thập dữ liệu: mọi tiến bộ chỉ lưu trên máy này.</p>
   </section>`;
@@ -564,7 +581,7 @@ function me() {
   $('#rate').oninput = e => { S.rate = +e.target.value; $('#rv').textContent = S.rate; save(); };
   $('#vc').onchange = e => { S.voice = e.target.value; save(); };
   $('#test').onclick = () => speak('Good morning, class! How are you today?', false, true);
-  $('#mtest').onclick = () => listen('en-US', null, alts => dlg(`<div class="dlgi">✅</div><h2>Micro hoạt động tốt!</h2><p>Máy nghe được: “${esc(alts[0])}”</p>`, [['Tuyệt']]), 'Hello, teacher!');
+  $('#mtest').onclick = () => listen('en-US', null, alts => dlg(`<div class="dlgi"><i class="ic ic-ok"></i></div><h2>Micro hoạt động tốt!</h2><p>Máy nghe được: “${esc(alts[0])}”</p>`, [['Tuyệt']]), 'Hello, teacher!');
   $('#addF').onsubmit = e => { e.preventDefault(); const en = $('#aen').value.trim(), vi = $('#avi').value.trim(); if (!en || !vi) return; if (byId(en)) { toast('Câu này đã có trong thư viện'); return; } S.custom.push([$('#ac').value, $('#ar').value, en, vi, $('#asay').value.trim()]); save(); buildPhrases(); toast('Đã thêm câu mới'); me(); };
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.custom.splice(+b.dataset.del, 1); save(); buildPhrases(); me(); });
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#io').value); toast('Đã sao chép'); } catch (e) { $('#io').select(); toast('Hãy giữ ngón tay vào ô để sao chép'); } };
@@ -580,7 +597,7 @@ function me() {
 }
 
 // ===== Loa, giao diện, màn hình sáng =====
-function soundBtn() { const b = $('#soundBtn'); b.setAttribute('aria-pressed', S.sound); b.textContent = S.sound ? '🔊 Loa' : '🔇 Tắt loa'; }
+function soundBtn() { const b = $('#soundBtn'); b.setAttribute('aria-pressed', S.sound); b.innerHTML = S.sound ? '<i class="ic ic-sound"></i> Loa' : '<i class="ic ic-mute"></i> Tắt loa'; }
 $('#soundBtn').onclick = () => { S.sound = !S.sound; save(); soundBtn(); toast(S.sound ? 'Bật loa: chạm câu là nghe' : 'Tắt loa: chạm câu sẽ phóng to'); };
 function theme() { S.theme ? document.documentElement.dataset.theme = S.theme : delete document.documentElement.dataset.theme; }
 let lock = null;
