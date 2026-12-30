@@ -30,36 +30,148 @@ function confetti() {
   box.innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .5}s"></i>`).join('');
   document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
 }
-const MASCOT = `<svg class="mas" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="64" r="44" fill="#ffc83d"/><circle cx="60" cy="64" r="44" fill="none" stroke="#e0a800" stroke-width="3"/><ellipse cx="44" cy="58" rx="7" ry="9" fill="#14213d"/><ellipse cx="76" cy="58" rx="7" ry="9" fill="#14213d"/><circle cx="46" cy="55" r="2.5" fill="#fff"/><circle cx="78" cy="55" r="2.5" fill="#fff"/><path d="M52 74 L60 82 L68 74 Z" fill="#f06d2f"/><circle cx="34" cy="76" r="6" fill="#ff8fa3" opacity=".6"/><circle cx="86" cy="76" r="6" fill="#ff8fa3" opacity=".6"/><path d="M50 20 Q60 4 70 20" fill="none" stroke="#e0a800" stroke-width="5" stroke-linecap="round"/><ellipse cx="60" cy="14" rx="26" ry="6" fill="none" stroke="#fff6c9" stroke-width="4"/></svg>`;
+// Halo vẽ bằng SVG. r: T = cô giáo, S = học sinh, '' = Halo thường. mood: '', wave, yay, hm, sad, sick, shy, think
+function haloSVG(r, mood, cls) {
+  const eye = (x, k) => mood === 'yay' ? `<path d="M${x - 15} 112q15-20 30 0" fill="none" stroke="#2b1d0e" stroke-width="7" stroke-linecap="round"/>`
+    : `<g class="eye"><ellipse cx="${x}" cy="108" rx="18" ry="21" fill="#fff"/><g class="pup"><ellipse cx="${x + k}" cy="110" rx="11" ry="13" fill="#2b1d0e"/><circle cx="${x + k + 4}" cy="104" r="4.5" fill="#fff"/><circle cx="${x + k - 4}" cy="115" r="2" fill="#fff"/></g>${mood === 'sick' || mood === 'shy' ? `<path d="M${x - 19} 106a19 22 0 0 1 38 0z" fill="#f5b51b"/>` : ''}</g>`;
+  const look = { shy: 5, think: 4, hm: -3 }[mood] || 0;
+  const brow = { sad: ['M60 86l26-9', 'M140 86l-26-9'], sick: ['M60 84l26-8', 'M140 84l-26-8'], shy: ['M62 82l24-6', 'M138 82l-24-6'], hm: ['M60 80l28 5', 'M112 74q14-9 28 0'], think: ['M62 80h26', 'M112 74q14-9 28 0'] }[mood] || ['M62 80q13-9 26-2', 'M138 80q-13-9-26-2'];
+  const label = r === 'T' ? 'Halo đóng vai cô giáo' : r === 'S' ? 'Halo đóng vai học sinh' : 'Halo';
+  return `<svg class="halo m-${mood || 'idle'} ${cls || ''}" viewBox="0 0 200 224" role="img" aria-label="${label}">
+  <ellipse class="shadow" cx="100" cy="212" rx="52" ry="8" fill="#000" opacity=".18"/>
+  <g class="all"><g class="ring"><ellipse cx="100" cy="24" rx="36" ry="9" fill="none" stroke="#ffe680" stroke-width="7"/><ellipse cx="100" cy="24" rx="36" ry="9" fill="none" stroke="#fffbe0" stroke-width="2.5"/></g>
+  <path d="M82 196v12m-9 2h17M118 196v12m-7 2h17" stroke="#ee7a1a" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <g class="bod">${r === 'S' ? '<rect x="26" y="112" width="148" height="66" rx="24" fill="#3a86ff"/>' : ''}
+  <path d="M88 58q-6-16 6-20 0 9 7 14 3-12 14-12-5 9 1 20z" fill="#f5b51b"/>
+  <path d="M100 52c44 0 68 36 68 80 0 42-30 68-68 68s-68-26-68-68c0-44 24-80 68-80z" fill="#ffc83d"/><path d="M168 132c0 42-30 68-68 68-22 0-42-9-54-25 40 14 88-4 104-90 12 14 18 30 18 47z" fill="#f5b51b"/>
+  <ellipse cx="100" cy="164" rx="42" ry="32" fill="#fff0bd"/>
+  <ellipse class="chk" cx="54" cy="134" rx="${mood === 'shy' ? 15 : 11}" ry="8" fill="#ff7d6b" opacity=".6"/><ellipse class="chk" cx="146" cy="134" rx="${mood === 'shy' ? 15 : 11}" ry="8" fill="#ff7d6b" opacity=".6"/>
+  ${eye(76, look)}${eye(124, look)}
+  ${r === 'T' ? '<g fill="none" stroke="#23314f" stroke-width="5"><circle cx="76" cy="108" r="24"/><circle cx="124" cy="108" r="24"/><path d="M52 104l-14-4M148 104l14-4"/></g>' : ''}
+  <path class="brow" d="${brow[0]}" stroke="#8a5207" stroke-width="6" stroke-linecap="round" fill="none"/><path class="brow" d="${brow[1]}" stroke="#8a5207" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <g class="mou"><path d="M85 134q15 34 30 0z" fill="#8c1f28"/><path d="M92 146q8 10 16 0-8-6-16 0z" fill="#ff8c94"/></g><path d="M82 134q18-17 36 0-18 10-36 0z" fill="#f47b20"/>
+  ${mood === 'sick' ? '<g><path d="M110 138l26 12" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M122 144l14 6" stroke="#e5342f" stroke-width="4" stroke-linecap="round"/></g>' : ''}
+  ${mood === 'sad' ? '<path class="tear" d="M58 128q-8 12 0 15 8-3 0-15z" fill="#5ab8ff"/>' : ''}
+  ${r === 'T' ? '<path d="M56 176q44 26 88 0l-3 13q-41 22-82 0z" fill="#1f6feb"/><path d="M100 188l-19-9v20zM100 188l19-9v20z" fill="#e5342f"/><circle cx="100" cy="189" r="5" fill="#b3201c"/>' : r === 'S' ? '<path d="M52 172q48 30 96 0l-4 14q-44 24-88 0z" fill="#e5342f"/><path d="M98 188l-17 24 17-4zM102 188l17 24-17-4z" fill="#e5342f"/><circle cx="100" cy="189" r="7" fill="#b3201c"/>' : ''}
+  <g class="wl"><path d="M40 128c-22 8-30 34-20 52 6 4 9-2 9-6 3 6 10 5 10-1 5 3 10-1 9-8z" fill="#f0a912"/></g>
+  <g class="wr">${r === 'T' ? '<path d="M176 168l16-74" stroke="#8a4f22" stroke-width="6" stroke-linecap="round"/>' : ''}<path d="M160 128c22 8 30 34 20 52-6 4-9-2-9-6-3 6-10 5-10-1-5 3-10-1-9-8z" fill="#f0a912"/></g></g></g>
+  ${mood === 'hm' || mood === 'think' ? '<text class="qm" x="164" y="60" font-size="46" font-weight="900" fill="#ffc83d" stroke="#8a5207" stroke-width="2">?</text>' : ''}
+  ${mood === 'yay' ? [[22, 60], [176, 52], [184, 118], [10, 122]].map(([x, y], n) => `<path class="spark" style="animation-delay:${n * .12}s" d="M${x} ${y - 12}l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#fff3a6" stroke="#f0a912"/>`).join('') : ''}</svg>`;
+}
+const MASCOT = haloSVG('', 'wave', 'mas');
+// Âm báo ngắn, tắt theo nút Loa
+let AC = null;
+function sfx(k) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume?.();
+    ({ ok: [660, 880, 1175], no: [300, 230], tap: [520], win: [523, 659, 784, 1047] }[k]).forEach((f, n) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + n * .09;
+      o.type = k === 'no' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .18);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .2);
+    });
+  } catch (e) {}
+}
 
 // ===== Giọng đọc =====
 let voices = [];
 function loadVoices() { try { voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)); } catch (e) { voices = []; } }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function pickVoice() { return voices.find(v => v.name === S.voice) || voices.find(v => /en[-_]US/i.test(v.lang) && /google|samantha|female/i.test(v.name)) || voices.find(v => /en[-_]US/i.test(v.lang)) || voices[0]; }
-function speak(text, slow, force) {
+function speak(text, slow, force, opt = {}) {
   if (!S.sound && !force) return;
   if (!('speechSynthesis' in window)) { toast('Máy này chưa hỗ trợ đọc tiếng Anh'); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/[\/]/g, ', '));
   const v = pickVoice(); if (v) u.voice = v;
   u.lang = v ? v.lang : 'en-US';
-  u.rate = slow ? 0.6 : S.rate;
+  u.rate = slow ? 0.6 : S.rate; if (opt.pitch) u.pitch = opt.pitch; if (opt.end) u.onend = opt.end;
   speechSynthesis.speak(u);
 }
 function used(id) { S.use[id] = (S.use[id] || 0) + 1; save(); }
 
 // ===== Nhận dạng giọng nói =====
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function listen(lang, btn, onText) {
-  if (!SR) { toast('Máy này chưa hỗ trợ nhận giọng nói. Hãy mở bằng Chrome.'); return; }
-  let r; try { r = new SR(); } catch (e) { toast('Chưa dùng được micro ở đây'); return; }
-  r.lang = lang; r.interimResults = false; r.maxAlternatives = 3;
+const UA = navigator.userAgent;
+const IN_APP = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|TikTok/i.test(UA);
+const IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// ----- Hộp thoại -----
+function dlg(html, buttons) {
+  closeDlg();
+  const d = document.createElement('div'); d.className = 'dlg'; d.id = 'dlg';
+  d.innerHTML = `<div class="dlgc" role="dialog" aria-modal="true">${html}<div class="dlgb">${buttons.map((b, i) => `<button class="cta ${i ? 'g' : ''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
+  d.querySelector('.dlgb').onclick = e => { const b = e.target.closest('button'); if (!b) return; const f = buttons[+b.dataset.i][1]; if (!buttons[+b.dataset.i][2]) closeDlg(); f && f(); };
+  document.body.appendChild(d);
+}
+function closeDlg() { document.getElementById('dlg')?.remove(); }
+const HELP = {
+  inapp: ['Đang mở trong Zalo hoặc Facebook', 'Trình duyệt bên trong Zalo, Facebook, Messenger <b>không cho dùng micro</b>.<br>Bấm nút <b>⋯</b> hoặc <b>⋮</b> ở góc trên → chọn <b>Mở bằng trình duyệt</b> (Chrome hoặc Safari), rồi thử lại.'],
+  nosr: IOS
+    ? ['iPhone chưa nhận được giọng nói', 'Hãy mở link bằng <b>Safari</b> (không mở từ biểu tượng trên màn hình chính).<br>Vào <b>Cài đặt → Cài đặt chung → Bàn phím → bật Đọc chính tả</b>, rồi thử lại.']
+    : ['Trình duyệt chưa hỗ trợ nhận giọng nói', 'Hãy mở link bằng <b>Google Chrome</b>. Samsung Internet, Cốc Cốc và một số trình duyệt khác chưa nhận được giọng nói.'],
+  denied: ['Chưa cho phép dùng micro', IOS
+    ? 'Vào <b>Cài đặt → Safari → Micro</b> → chọn <b>Cho phép</b>, rồi tải lại trang.'
+    : 'Bấm biểu tượng <b>ổ khóa</b> hoặc <b>ⓘ</b> cạnh địa chỉ trang → <b>Quyền</b> → <b>Micrô</b> → <b>Cho phép</b>.<br>Nếu đã cài app ra màn hình chính: giữ biểu tượng app → <b>Thông tin ứng dụng</b> → <b>Quyền</b> → <b>Micrô</b> → <b>Cho phép</b>.'],
+  network: ['Cần có mạng', 'Nhận giọng nói cần Internet. Hãy bật <b>Wi-Fi hoặc 4G</b> rồi thử lại.'],
+  audio: ['Không mở được micro', 'Micro đang bận (cuộc gọi Zalo, ghi âm…) hoặc máy không có micro. Tắt ứng dụng đang dùng micro rồi thử lại.'],
+  nospeech: ['Chưa nghe thấy giọng nói', 'Bấm 🎤, chờ hiện <b>“Đang nghe…”</b> rồi nói <b>to, rõ</b>, để điện thoại gần miệng.']
+};
+function help(kind, target, onText) {
+  const [t, m] = HELP[kind];
+  const btns = [['Đã hiểu']];
+  if (target && kind !== 'nospeech') btns.unshift(['🎙 Ghi âm rồi tự nghe lại', () => recordFallback(target, onText)]);
+  if (kind === 'nospeech') btns.unshift(['Thử lại', () => retry && retry()]);
+  dlg(`<div class="dlgi">⚠️</div><h2>${t}</h2><p>${m}</p>`, btns);
+}
+let retry = null;
+// ----- Nhận giọng nói -----
+function listen(lang, btn, onText, target, choices) {
+  retry = () => listen(lang, btn, onText, target, choices);
+  if (IN_APP) return help('inapp', target, onText);
+  if (!SR) return help('nosr', target, onText);
+  window.speechSynthesis?.cancel();
+  let r; try { r = new SR(); } catch (e) { return help('nosr', target, onText); }
+  r.lang = lang; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+  let finalAlts = null, interim = '', err = '';
+  dlg(`<div class="lis"><div class="pulse">🎤</div><h2>Đang nghe… hãy nói</h2>${choices ? `<p>Nói một trong các câu:</p>${choices.map(c => `<p><b>${esc(c)}</b></p>`).join('')}` : target ? `<p class="en">${esc(target)}</p>` : '<p>Nói bằng tiếng Việt, vd: “mở sách”</p>'}<p class="sub" id="interim">&nbsp;</p></div>`, [['Xong', () => { try { r.stop(); } catch (e) {} }, true]]);
+  r.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    interim = res[0].transcript; const el = document.getElementById('interim'); if (el) el.textContent = interim;
+    if (res.isFinal) finalAlts = Array.from(res).map(a => a.transcript);
+  };
+  r.onerror = e => { err = e.error; };
+  r.onend = () => {
+    btn && btn.classList.remove('rec'); closeDlg();
+    const alts = finalAlts || (interim ? [interim] : null);
+    if (alts) return onText(alts);
+    const kind = { 'not-allowed': 'denied', 'service-not-allowed': IOS ? 'nosr' : 'denied', 'network': 'network', 'audio-capture': 'audio', 'language-not-supported': 'nosr', 'aborted': '' }[err];
+    if (kind !== '') help(kind || 'nospeech', target, onText);
+  };
   btn && btn.classList.add('rec');
-  r.onresult = e => { const alts = Array.from(e.results[0]).map(a => a.transcript); onText(alts); };
-  r.onerror = e => toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Hãy cho phép app dùng micro' : e.error === 'no-speech' ? 'Chưa nghe thấy gì, thử lại nhé' : 'Chưa nghe được, thử lại nhé');
-  r.onend = () => btn && btn.classList.remove('rec');
-  try { r.start(); } catch (e) { btn && btn.classList.remove('rec'); toast('Chưa dùng được micro ở đây'); }
+  try { r.start(); } catch (e) { btn && btn.classList.remove('rec'); closeDlg(); help('audio', target, onText); }
+}
+// ----- Dự phòng: ghi âm và tự nghe lại -----
+async function recordFallback(target, onText) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return dlg(`<h2>Máy chưa ghi âm được</h2><p>Hãy nghe mẫu rồi tự nói theo nhiều lần nhé.</p>`, [['Đã hiểu']]);
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { return help(e.name === 'NotAllowedError' ? 'denied' : 'audio'); }
+  const chunks = []; const mr = new MediaRecorder(stream);
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    const url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }));
+    const a = new Audio(url);
+    dlg(`<h2>Nghe lại giọng của em</h2><p class="en">${esc(target)}</p><p>So sánh với giọng mẫu rồi tự chấm nhé.</p>`, [
+      ['▶ Nghe giọng em', () => { a.currentTime = 0; a.play().catch(() => {}); }, true],
+      ['🔊 Nghe mẫu', () => speak(target, false, true), true],
+      ['👍 Em nói tốt rồi', () => onText && onText([target])],
+      ['Ghi âm lại', () => recordFallback(target, onText)]
+    ]);
+  };
+  mr.start();
+  dlg(`<div class="lis"><div class="pulse">⏺</div><h2>Đang ghi âm… hãy nói</h2><p class="en">${esc(target)}</p></div>`, [['Dừng ghi âm', () => { if (mr.state !== 'inactive') mr.stop(); }]]);
+  setTimeout(() => { if (mr.state !== 'inactive') mr.stop(); }, 8000);
 }
 function grade(target, alts) {
   const tw = norm(target).split(' ').filter(Boolean);
@@ -160,7 +272,7 @@ function search(q) {
 // ===== Màn hình =====
 let cur = 'home';
 const view = $('#view');
-function setTab(t) { if (F) { F = null; document.body.classList.remove('focus'); } cur = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $('#sheet').hidden = true; render(); scrollTo(0, 0); wake(); }
+function setTab(t) { if (F || R) { F = null; R = null; document.body.classList.remove('focus'); } cur = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $('#sheet').hidden = true; render(); scrollTo(0, 0); wake(); }
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
 function render() { window.speechSynthesis?.cancel(); if (!S.role) return welcome(); (({ home: S.role === 'teacher' ? teacherHome : studentHome, words: teacherHome, lib, speak: speakTab, game: gameTab, me })[cur] || teacherHome)(); }
 
@@ -205,7 +317,9 @@ function studentHome() {
   const n = streakNow(), doneToday = S.lessonDone === today();
   view.innerHTML = `<div class="sstat"><span>🔥 <b>${n}</b> ngày</span><span>⭐ <b>${S.points}</b> điểm</span></div>
   <div class="unit"><div><b>${doneToday ? 'Hôm nay đã học xong!' : 'Bài học hôm nay'}</b><p>${doneToday ? 'Học thêm để giữ phong độ nhé' : '5 câu · khoảng 5 phút'}</p></div><button class="cta y" id="today">${doneToday ? 'HỌC THÊM' : 'BẮT ĐẦU'}</button></div>
+  ${rpBanner()}
   <div class="path">${CATS.map((c, i) => { const [a, t] = catProgress(c.id); const full = a >= t; return `<div class="node" style="--x:${OFF[i % 8]}px"><button class="dot ${full ? 'full' : ''}" style="--c:${c.color}" data-c="${c.id}" aria-label="${esc(c.long)}">${full ? '👑' : c.icon}</button><span>${esc(c.name)}</span><small>${a}/${t}</small></div>`; }).join('')}</div>`;
+  bindBanner();
   $('#today').onclick = () => startLesson(dailySet());
   view.querySelector('.path').onclick = e => { const b = e.target.closest('.dot'); if (!b) return; const want = S.role === 'teacher' ? 'T' : 'S';
     const l = P.filter(p => p.c === b.dataset.c).sort((x, y) => ((S.st[x.id]?.box || 0) - (S.st[y.id]?.box || 0)) || ((x.r === want ? 0 : 1) - (y.r === want ? 0 : 1)));
@@ -251,7 +365,7 @@ function drawFocus() {
     fb.innerHTML = `<h2>Câu mới</h2>${sayBtns}<p class="en">${esc(p.en)}</p><p class="vi">${esc(p.vi)}</p><p class="say">${esc(p.say)}</p>
     <div class="btns"><button class="mic" id="lm" style="width:72px;height:72px;font-size:30px" aria-label="Nói">🎤</button></div><p class="sub" id="lr">Bấm 🎤 và nói theo</p>`;
     bindSay(); setTimeout(() => speak(p.en, false, true), 250);
-    $('#lm').onclick = () => listen('en-US', $('#lm'), alts => { const g = grade(p.en, alts); $('#lr').innerHTML = gradeHTML(g); afterSpeak(g); if (g.stars >= 2) mark(p.id, true); });
+    $('#lm').onclick = () => listen('en-US', $('#lm'), alts => { const g = grade(p.en, alts); $('#lr').innerHTML = gradeHTML(g); afterSpeak(g); if (g.stars >= 2) mark(p.id, true); }, p.en);
     go.textContent = 'TIẾP TỤC'; go.onclick = nextStep; return;
   }
   go.textContent = 'KIỂM TRA'; go.disabled = true;
@@ -280,6 +394,7 @@ function check(ok, answer) {
   const st = F.steps[F.i]; F.checked = true; mark(st.p.id, ok);
   if (ok) { F.good++; S.points += 10; save(); }
   const ff = $('#ff'); ff.classList.add(ok ? 'good' : 'bad');
+  sfx(ok ? 'ok' : 'no'); ff.insertAdjacentHTML('beforeend', haloSVG('', ok ? 'yay' : 'sad', 'peek'));
   $('#fm').innerHTML = ok ? `<b>${['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!'][F.i % 3]}</b>` : `<b>Chưa đúng rồi</b><span>Đáp án: ${esc(answer)}</span>`;
   view.querySelectorAll('.opt').forEach(b => { if (b.classList.contains('sel')) b.classList.add(ok ? 'right' : 'wrong'); if (st.opts && st.opts[+b.dataset.i] === st.p) b.classList.add('right'); });
   speak(st.p.en, false, true);
@@ -291,12 +406,79 @@ function nextStep() {
   const pct = F.total ? Math.round(F.good / F.total * 100) : 100;
   if (F.isLesson) { S.points += 10; S.lessonDone = today(); } else if (F.good * 10 > S.best) S.best = F.good * 10;
   bumpStreak(); save(); if (pct >= 60) confetti();
-  view.innerHTML = `<div class="fend">${MASCOT.replace('class="mas"', 'class="mas" style="width:130px;height:130px"')}<h1>${pct >= 80 ? 'Xuất sắc!' : pct >= 50 ? 'Hoàn thành!' : 'Cố lên nhé!'}</h1>
+  view.innerHTML = `<div class="fend">${haloSVG('', pct >= 50 ? 'yay' : 'wave', 'mas')}<h1>${pct >= 80 ? 'Xuất sắc!' : pct >= 50 ? 'Hoàn thành!' : 'Cố lên nhé!'}</h1>
   <div class="ends"><div><small>Điểm</small><b>+${F.good * 10 + (F.isLesson ? 10 : 0)}</b></div><div><small>Chính xác</small><b>${pct}%</b></div><div><small>Chuỗi ngày</small><b>🔥 ${streakNow()}</b></div></div></div>
   <div class="ffoot"><button class="cta" id="fdone">TIẾP TỤC</button></div>`;
   $('#fdone').onclick = endFocus;
 }
 function afterSpeak(g) { S.practice++; if (g.stars === 3) { S.three++; confetti(); } S.points += g.stars; bumpStreak(); save(); }
+
+// ===== Halo nhập vai =====
+const RP = window.HALO_RP || [];
+let rpRole = '', R = null;
+const rpBanner = () => `<button class="mode rpgo" id="rpgo">${haloSVG(S.role === 'teacher' ? 'S' : 'T', '')}<div><b>Trò chuyện với Halo</b><small>${S.role === 'teacher' ? 'Halo đóng vai học sinh' : 'Halo đóng vai cô giáo'}</small></div></button>`;
+const bindBanner = () => { $('#rpgo').onclick = () => { rpRole = S.role === 'teacher' ? 'S' : 'T'; rpMenu(); }; };
+const rpMic = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+// Halo nói: miệng cử động trong lúc đọc câu
+function rpSay(t) {
+  const h = view.querySelector('.rpb .halo'); if (!h) return;
+  clearTimeout(rpSay.t); h.classList.add('talk'); const stop = () => h.classList.remove('talk');
+  rpSay.t = setTimeout(stop, 500 + t.length * 75);
+  speak(t, false, true, { pitch: R?.c.r === 'S' || (!R && rpRole === 'S') ? 1.5 : 1.15, end: stop });
+}
+// Đọc câu người dùng vừa chọn, xong thì Halo đáp lại
+function rpReply(mine, line) { const h = view.querySelector('.rpb .halo'); speak(mine, false, true, { end: () => { if (h && h.isConnected) rpSay(line); } }); }
+const rpBG = door => `<svg class="rbg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="400" height="300" fill="#ffe3ad"/><path d="M0 246h400v54H0z" fill="#d08a4a"/><path d="M0 246h400v7H0z" fill="#a9652c"/><path d="M60 253l-34 47M170 253l-12 47M270 253l14 47M352 253l38 47" stroke="#b87438" stroke-width="3"/>
+  ${door ? '<path d="M18 84h112v162H18z" fill="#a9652c"/><path d="M28 94h92v152H28z" fill="#8fd6ff"/><path d="M28 206q30-24 58-6t34-4v50H28z" fill="#6cc04a"/><circle cx="52" cy="122" r="13" fill="#ffd84d"/><path d="M120 94l34 14v150l-34-12z" fill="#e07a3f"/><circle cx="146" cy="182" r="4" fill="#ffe3ad"/>'
+    : '<rect x="14" y="66" width="118" height="120" rx="6" fill="#fff"/><rect x="22" y="74" width="102" height="104" fill="#8fd6ff"/><circle cx="102" cy="96" r="12" fill="#ffd84d"/><g class="cloud"><ellipse cx="50" cy="112" rx="18" ry="8" fill="#fff"/><ellipse cx="60" cy="106" rx="11" ry="8" fill="#fff"/></g><path d="M22 160q26-18 52-4t50-6v28H22z" fill="#6cc04a"/><path d="M73 74v104M22 126h102" stroke="#fff" stroke-width="5"/>'}
+  <rect x="172" y="60" width="216" height="134" rx="6" fill="#a9652c"/><rect x="181" y="69" width="198" height="116" fill="#1f7a5c"/><path d="M196 176h34M300 176h22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
+function rpScene(r, line, mood, back) {
+  const n = R ? R.c.s.length : 0;
+  view.innerHTML = `<div class="rpb">${rpBG(R && /muộn|ngoài/.test(R.c.t))}<div class="ftop"><button class="fx" id="rx" aria-label="Thoát">✕</button>${R ? `<div class="rstars" role="img" aria-label="Đã xong ${R.k + (R.done && R.k < n ? 1 : 0)} trên ${n} lượt">${R.c.s.map((_, i) => `<svg viewBox="0 0 24 24" class="${i < R.k || (R.done && i === R.k) ? 'on' : ''} ${R.done && i === R.k ? 'new' : ''}"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`).join('')}</div>` : '<h1>Trò chuyện với Halo</h1>'}</div>
+  <div class="rpw"><button class="pet" id="pet" aria-label="Chạm vào Halo">${haloSVG(r, mood)}</button><button class="bub" id="bub" aria-label="Nghe lại: ${esc(line[0])}"><b lang="en">${line[0].split(' ').map((w, i) => `<i style="animation-delay:${.1 + i * .09}s">${esc(w)}</i>`).join(' ')}</b><span>${esc(line[1])}</span></button></div></div><div id="rv"></div>`;
+  $('#rx').onclick = back; $('#bub').onclick = () => rpSay(line[0]);
+  $('#pet').onclick = () => { const h = $('#pet .halo'); h.classList.remove('boing'); h.getBoundingClientRect(); h.classList.add('boing'); sfx('tap'); };
+}
+function rpExit() { R = null; document.body.classList.remove('focus'); render(); scrollTo(0, 0); }
+function rpMenu() {
+  R = null; window.speechSynthesis?.cancel(); document.body.classList.add('focus'); scrollTo(0, 0);
+  rpScene(rpRole, rpRole === 'T' ? ["Hello! I'm your teacher.", 'Chào em! Cô là cô giáo Halo.'] : ["Hello, teacher! I'm Halo.", 'Em chào thầy/cô! Em là Halo.'], 'wave', rpExit);
+  $('#rv').innerHTML = `<div class="rps">${[['T', 'Halo là cô giáo', 'Bạn là học sinh'], ['S', 'Halo là học sinh', 'Bạn là giáo viên']].map(([v, a, b]) => `<button class="opt ${rpRole === v ? 'sel' : ''}" data-r="${v}" aria-pressed="${rpRole === v}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>
+  <div class="opts">${RP.map((c, i) => c.r === rpRole ? `<button class="opt" data-i="${i}"><b>${esc(c.t)}</b><small>${c.s.length} lượt nói</small></button>` : '').join('')}</div>`;
+  $('#rv').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; if (b.dataset.r) { rpRole = b.dataset.r; sfx('tap'); rpMenu(); } else { R = { c: RP[+b.dataset.i], k: 0, first: 0 }; sfx('tap'); rpTurn(); } };
+}
+function rpTurn() {
+  const st = R.c.s[R.k]; R.miss = false; R.done = false; R.bad = []; R.o = shuffle(st.o);
+  rpScene(R.c.r, st.h, st.m || '', rpMenu); scrollTo(0, 0); rpSay(st.h[0]); rpOpts(R.c.r === 'T' ? 'Em trả lời cô thế nào?' : 'Thầy/cô đáp lại thế nào?');
+}
+function rpOpts(msg) {
+  $('#rv').innerHTML = `<p class="rpm" role="status">${esc(msg)}</p><div class="opts">${R.o.map((o, i) => `<button class="opt go g${i} ${R.bad.includes(i) ? 'out' : ''} ${R.bad.length ? 'still' : ''}" data-o="${i}" ${R.bad.includes(i) ? 'disabled' : ''}><b lang="en">${esc(o[0])}</b><small>Đọc: ${esc(o[2])}</small></button>`).join('')}</div>
+  <div class="btns"><button class="mic rmic" id="rmic">${rpMic} Nói</button></div>`;
+  $('#rv').onclick = e => { const b = e.target.closest('[data-o]'); if (b && !b.disabled) rpPick(+b.dataset.o); };
+  $('#rmic').onclick = () => { const turn = R, k = R.k; listen('en-US', $('#rmic'), alts => { if (R === turn && R.k === k && !R.done) rpHeard(alts); }, '', R.o.filter((o, i) => !R.bad.includes(i)).map(o => o[0])); };
+}
+function rpHeard(alts) {
+  let best = [0, -1];
+  R.o.forEach((o, i) => { if (R.bad.includes(i)) return; const w = norm(o[0]).split(' '); alts.forEach(a => { const h = norm(a).split(' '), s = w.filter(x => h.includes(x)).length / Math.max(w.length, h.length); if (s > best[0]) best = [s, i]; }); });
+  if (best[0] >= .5) { S.practice++; save(); rpPick(best[1]); } else rpOpts(`Halo nghe được “${alts[0]}”. Bạn nói lại một trong các câu dưới nhé.`);
+}
+function rpPick(i) {
+  const o = R.o[i], st = R.c.s[R.k];
+  if (!o[3]) { R.miss = true; R.bad.push(i); rpScene(R.c.r, st.h, 'hm', rpMenu); rpOpts(`“${o[0]}” nghĩa là: ${o[1]} Chưa hợp, thử câu khác nhé.`); sfx('no'); return; }
+  R.done = true; if (!R.miss) R.first++;
+  const line = o[4] || (R.c.r === 'T' ? ['Good job!', 'Em nói tốt lắm!'] : ['OK, teacher!', 'Vâng ạ!']);
+  rpScene(R.c.r, line, st.end || 'yay', rpMenu); sfx('ok'); rpReply(o[0], line[0]);
+  $('#rv').innerHTML = `<p class="rpm" role="status">Hay lắm! Bạn vừa nói:</p><div class="opt go right"><b lang="en">${esc(o[0])}</b><small>${esc(o[1])}</small></div><div class="ffoot"><button class="cta" id="rn">TIẾP TỤC</button></div>`;
+  $('#rn').onclick = () => { ++R.k < R.c.s.length ? rpTurn() : rpEnd(); };
+}
+function rpEnd() {
+  const c = R.c, n = c.s.length, pts = R.first * 10, line = c.r === 'T' ? ['Excellent! See you next time.', 'Xuất sắc! Hẹn gặp lại em.'] : ['Thank you, teacher! Goodbye!', 'Em cảm ơn thầy/cô! Em chào thầy/cô!'];
+  S.points += pts; bumpStreak(); save(); confetti(); sfx('win');
+  rpScene(c.r, line, 'yay', rpMenu); scrollTo(0, 0); rpSay(line[0]);
+  $('#rv').innerHTML = `<div class="ends"><div><small>Điểm</small><b>+${pts}</b></div><div><small>Đúng ngay</small><b>${R.first}/${n}</b></div><div><small>Chuỗi ngày</small><b>🔥 ${streakNow()}</b></div></div>
+  <div class="btns"><button class="bigbtn g" id="rsw">Đổi vai với Halo</button></div><div class="ffoot"><button class="cta" id="rn">TÌNH HUỐNG KHÁC</button></div>`;
+  $('#rsw').onclick = () => { rpRole = c.r === 'T' ? 'S' : 'T'; rpMenu(); }; $('#rn').onclick = rpMenu;
+}
 
 let libF = { c: '', r: '', q: '' };
 function lib() {
@@ -323,16 +505,17 @@ function speakTab() {
   const srcs = { day: ['Hôm nay', () => dailySet()], fav: ['Đã lưu', () => P.filter(p => S.fav.includes(p.id))], weak: ['Hay sai', () => P.filter(p => S.st[p.id] && S.st[p.id].fail > 0).sort((a, b) => S.st[b.id].fail - S.st[a.id].fail)], all: ['Ngẫu nhiên', () => shuffle(P)] };
   if (!sp.list.length) sp.list = srcs[sp.src][1]();
   const p = sp.list[sp.i % Math.max(sp.list.length, 1)];
-  view.innerHTML = `<h1>Tự luyện nói</h1>
+  view.innerHTML = `${rpBanner()}<h1>Tự luyện nói</h1>
   ${p ? `<div class="panel"><p class="en">${esc(p.en)}</p><span class="vi">${esc(p.vi)}</span><span class="say">${esc(p.say)}</span>
   <div class="btns"><button class="ib" id="s1" aria-label="Nghe">🔊</button><button class="mic" id="smic" style="width:76px;height:76px;font-size:32px" aria-label="Bấm để nói">🎤</button><button class="ib" id="s2" aria-label="Nghe chậm">🐢</button></div>
   <div id="sres"><p class="sub">Nghe, rồi bấm 🎤 và nói theo</p></div>
   <div class="btns"><button class="bigbtn y" id="snext">Câu tiếp ›</button></div></div>`
     : `<p class="empty">${sp.src === 'fav' ? 'Chưa lưu câu nào. Bấm ☆ trên thẻ câu để lưu.' : 'Chưa có câu nào hay sai. Giỏi quá!'}</p>`}`;
+  bindBanner();
   if (!p) return;
   $('#s1').onclick = () => speak(p.en, false, true);
   $('#s2').onclick = () => speak(p.en, true, true);
-  $('#smic').onclick = () => listen('en-US', $('#smic'), alts => { const g = grade(p.en, alts); $('#sres').innerHTML = gradeHTML(g); mark(p.id, g.stars >= 2); afterSpeak(g); });
+  $('#smic').onclick = () => listen('en-US', $('#smic'), alts => { const g = grade(p.en, alts); $('#sres').innerHTML = gradeHTML(g); mark(p.id, g.stars >= 2); afterSpeak(g); }, p.en);
   $('#snext').onclick = () => { sp.i++; speakTab(); };
 }
 
@@ -352,7 +535,7 @@ function me() {
       <label>Giao diện</label><div class="seg" id="ts">${[['', 'Tự động'], ['light', 'Sáng'], ['dark', 'Tối']].map(([v, t]) => `<button class="f ${S.theme === v ? 'on' : ''}" data-t="${v}">${t}</button>`).join('')}</div>
       <label for="rate">Tốc độ đọc: <span id="rv">${S.rate}</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.1" value="${S.rate}" style="padding:0">
       <label for="vc">Giọng đọc</label><select id="vc"><option value="">Tự chọn giọng Mỹ</option>${voices.map(v => `<option ${S.voice === v.name ? 'selected' : ''} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>
-      <button class="bigbtn g" id="test">🔊 Nghe thử</button>
+      <div class="seg"><button class="bigbtn g" id="test">🔊 Nghe thử</button><button class="bigbtn g" id="mtest">🎤 Kiểm tra micro</button></div>
     </div></details>
     <details><summary>➕ Thêm câu của tôi</summary><form id="addF" class="set" style="margin-top:12px">
       <label for="aen">Câu tiếng Anh</label><input id="aen" required placeholder="Vd: Open your workbook.">
@@ -381,6 +564,7 @@ function me() {
   $('#rate').oninput = e => { S.rate = +e.target.value; $('#rv').textContent = S.rate; save(); };
   $('#vc').onchange = e => { S.voice = e.target.value; save(); };
   $('#test').onclick = () => speak('Good morning, class! How are you today?', false, true);
+  $('#mtest').onclick = () => listen('en-US', null, alts => dlg(`<div class="dlgi">✅</div><h2>Micro hoạt động tốt!</h2><p>Máy nghe được: “${esc(alts[0])}”</p>`, [['Tuyệt']]), 'Hello, teacher!');
   $('#addF').onsubmit = e => { e.preventDefault(); const en = $('#aen').value.trim(), vi = $('#avi').value.trim(); if (!en || !vi) return; if (byId(en)) { toast('Câu này đã có trong thư viện'); return; } S.custom.push([$('#ac').value, $('#ar').value, en, vi, $('#asay').value.trim()]); save(); buildPhrases(); toast('Đã thêm câu mới'); me(); };
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.custom.splice(+b.dataset.del, 1); save(); buildPhrases(); me(); });
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#io').value); toast('Đã sao chép'); } catch (e) { $('#io').select(); toast('Hãy giữ ngón tay vào ô để sao chép'); } };

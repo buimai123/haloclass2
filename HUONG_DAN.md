@@ -21,7 +21,9 @@ Sau lần mở đầu tiên, app chạy được cả khi không có mạng.
 - Đọc tiếng Anh dùng giọng có sẵn trong máy. Nếu máy không đọc, vào *Cài đặt điện thoại → Ngôn ngữ → Chuyển văn bản thành giọng nói* và tải giọng tiếng Anh (Google).
 - Luyện nói và tìm bằng giọng nói cần **Chrome** và thường cần có mạng; lần đầu app sẽ xin quyền dùng micro.
 - Tiến bộ, câu đã lưu, câu tự thêm chỉ lưu trên máy đang dùng; app không thu thập dữ liệu học sinh.
-- Muốn thêm câu cho cả trường: sửa file `phrases.js` (mỗi dòng một câu), rồi đổi `halo-class-v1` trong `sw.js` thành `v2` để điện thoại tải bản mới.
+- Muốn thêm câu cho cả trường: sửa file `phrases.js` (mỗi dòng một câu), rồi tăng số phiên bản ở dòng `halo-class-v…` trong `sw.js` để điện thoại tải bản mới.
+
+- **Trò chuyện với Halo:** học sinh mở ở tab *Học 5 phút*, giáo viên mở ở tab *Tự luyện*. Halo đóng vai cô giáo hoặc học sinh theo kịch bản có sẵn. Muốn thêm tình huống thì sửa file `roleplay.js`.
 
 ## 4. Gợi ý triển khai 4 tuần
 - Tuần 1: Chào hỏi, Trật tự, Sách vở.
