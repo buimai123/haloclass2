@@ -1,16 +1,1 @@
-{
-  "name": "Halo Class - Giao tiếp tiếng Anh trong lớp",
-  "short_name": "Halo Class",
-  "description": "Bộ câu giao tiếp tiếng Anh cơ bản cho giáo viên và học sinh, dùng ngay trên lớp.",
-  "lang": "vi",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#12564a",
-  "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-  ]
-}
+{"name":"Halo Class - Giao tiếp tiếng Anh trong lớp","short_name":"Halo Class","description":"Bản dùng thử","lang":"vi","start_url":"./index.html","scope":"./","display":"standalone","orientation":"any","background_color":"#ffffff","theme_color":"#12564a","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
